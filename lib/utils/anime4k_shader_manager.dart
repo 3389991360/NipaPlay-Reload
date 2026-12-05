@@ -20,10 +20,24 @@ enum Anime4KProfile {
 ///
 /// 负责将打包在 assets/shaders/anime4k/ 下的 shader 复制到运行时可访问
 /// 的本地目录，并返回可供 libmpv 读取的绝对路径列表。
+///
+/// 本版本把 high 档改成了 akFace/mpv 那套六段链：
+/// Clamp -> Restore_CNN_VL -> Upscale_CNN_x2_VL ->
+/// AutoDownscalePre_x2 -> AutoDownscalePre_x4 -> Upscale_CNN_x2_M
 class Anime4KShaderManager {
   static const String _assetRoot = 'assets/shaders/anime4k';
+
+  /// 所有需要从 assets 复制到本地缓存目录的 shader。
+  ///
+  /// 前 6 个是 high 档六段链；后 2 个保留给 lite/standard 旧档位，
+  /// 以免切换档位时找不到文件。
   static const List<String> _shaderFiles = <String>[
     'Anime4K_Clamp_Highlights.glsl',
+    'Anime4K_Restore_CNN_VL.glsl',
+    'Anime4K_Upscale_CNN_x2_VL.glsl',
+    'Anime4K_AutoDownscalePre_x2.glsl',
+    'Anime4K_AutoDownscalePre_x4.glsl',
+    'Anime4K_Upscale_CNN_x2_M.glsl',
     'Anime4K_Restore_CNN_Soft_M.glsl',
     'Anime4K_Upscale_Denoise_CNN_x2_M.glsl',
   ];
@@ -37,10 +51,14 @@ class Anime4KShaderManager {
       'Anime4K_Restore_CNN_Soft_M.glsl',
       'Anime4K_Upscale_Denoise_CNN_x2_M.glsl',
     ],
+    // 六段 HQ 链，顺序与 mpv/akFace 的 Anime4K Mode A (HQ) 一致。
     Anime4KProfile.high: <String>[
       'Anime4K_Clamp_Highlights.glsl',
-      'Anime4K_Restore_CNN_Soft_M.glsl',
-      'Anime4K_Upscale_Denoise_CNN_x2_M.glsl',
+      'Anime4K_Restore_CNN_VL.glsl',
+      'Anime4K_Upscale_CNN_x2_VL.glsl',
+      'Anime4K_AutoDownscalePre_x2.glsl',
+      'Anime4K_AutoDownscalePre_x4.glsl',
+      'Anime4K_Upscale_CNN_x2_M.glsl',
     ],
   };
 
