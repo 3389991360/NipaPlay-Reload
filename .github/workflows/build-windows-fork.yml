@@ -10,4 +10,3 @@ permissions:
 jobs:
   build:
     uses: ./.github/workflows/build-windows.yml
-    timeout-minutes: 180
